@@ -30,6 +30,10 @@ inputs:
     description: The model to use. Must be a model the Copilot CLI accepts (e.g. "gpt-4.1", "claude-sonnet-4.5"). Set to an empty string to let the Copilot CLI pick its default.
     required: false
     default: 'gpt-4.1'
+  review-diff:
+    description: 'Local Git diff for validating JSON review findings against added lines before setting outputs.'
+    required: false
+    default: ''
   system-prompt:
     description: The system prompt for the model
     required: false
