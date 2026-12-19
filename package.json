@@ -23,6 +23,7 @@
   "license": "MIT",
   "prettier": "@github/prettier-config",
   "dependencies": {
+    "@mattbusel/throng-review": "https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz",
     "@actions/core": "^3.0.1",
     "@types/tmp": "^0.2.6",
     "js-yaml": "^5.4.1",

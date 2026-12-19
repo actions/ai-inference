@@ -1,3 +1,4 @@
+import {validateReview} from './review.js'
 import * as core from '@actions/core'
 import * as fs from 'fs'
 import * as tmp from 'tmp'
@@ -35,6 +36,8 @@ function parseAllowTools(input: string): string[] {
  */
 export async function run(): Promise<void> {
   try {
+    const reviewDiff = core.getInput('review-diff')
+    const patch = reviewDiff ? fs.readFileSync(reviewDiff, 'utf8') : undefined
     const promptFilePath = core.getInput('prompt-file')
     const inputVariables = core.getInput('input')
     const fileInputVariables = core.getInput('file_input')
@@ -85,6 +88,8 @@ export async function run(): Promise<void> {
         allowTools: parseAllowTools(core.getInput('copilot-allow-tools')),
       })
     }
+
+    if (patch !== undefined) validateReview(modelResponse || '', patch)
 
     core.setOutput('response', modelResponse || '')
 

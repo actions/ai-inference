@@ -112,6 +112,20 @@ steps:
       cat "${{ steps.inference.outputs.response-file }}"
 ```
 
+## Checking review locations
+
+Set `review-diff: changes.diff` to validate a JSON code review before exposing
+either output. Ask the model for a plain JSON object such as
+`{"findings":[{"path":"src/app.ts","line":18,"message":"Handle missing input"}]}`.
+Every path and one-based line must identify an addition in the supplied Git
+diff. Empty findings are allowed. Invalid JSON, missing findings or unmatched
+locations fail the step without setting response outputs.
+
+Use a single comparison with standard unquoted `b/` paths. The file is read
+locally for validation and is not automatically sent to the model. Provide
+the intended review context separately in your prompt. This checks locations
+only. Treat the findings and their text as untrusted.
+
 ## Inputs
 
 Inputs are defined in `action.yml`.
@@ -121,6 +135,7 @@ Inputs are defined in `action.yml`.
 | `prompt`              | Inline user prompt.                                                                                                 | `""`                          |
 | `prompt-file`         | Path to prompt file (`.txt` or `.prompt.yml`). When both are set, this takes precedence over `prompt`.              | `""`                          |
 | `input`               | YAML template variables for `.prompt.yml` files.                                                                    | `""`                          |
+| `review-diff`         | Local Git diff for checking JSON review locations before setting outputs.                                           | `""`                          |
 | `file_input`          | YAML map of template variable names to file paths; file contents are injected into templates.                       | `""`                          |
 | `model`               | Model to pass to Copilot CLI (for example `gpt-4.1`, `claude-sonnet-4.5`). Set empty to let CLI choose its default. | `gpt-4.1`                     |
 | `system-prompt`       | Inline system prompt.                                                                                               | `You are a helpful assistant` |

@@ -63,6 +63,33 @@ describe('main.ts', () => {
     mockCopilotInference.mockResolvedValue('copilot-response')
   })
 
+  it('checks review locations locally before publishing model output', async () => {
+    mockInputs({'review-diff': 'changes.diff'})
+    mockReadFileSync.mockReturnValueOnce(
+      'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -2,2 +2,2 @@\n context\n---old\n+++new',
+    )
+    const response = JSON.stringify({findings: [{path: 'a.ts', line: 3}]})
+    mockCopilotInference.mockResolvedValueOnce(response)
+    await runAndCaptureExit()
+    expect(core.setOutput).toHaveBeenCalledWith('response', response)
+    expect(mockCopilotInference).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['not json', '{}', '{"findings":[{"path":"a.ts","line":2}]}', '{"findings":[{"path":"other.ts","line":3}]}'])(
+    'rejects invalid review output %s',
+    async response => {
+      mockInputs({'review-diff': 'changes.diff'})
+      mockReadFileSync.mockReturnValueOnce(
+        'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -2 +2,2 @@\n context\n+new',
+      )
+      mockCopilotInference.mockResolvedValueOnce(response)
+      await runAndCaptureExit()
+      expect(core.setFailed).toHaveBeenCalled()
+      expect(core.setOutput).not.toHaveBeenCalled()
+      expect(mockWriteFileSync).not.toHaveBeenCalled()
+    },
+  )
+
   it('routes to copilot inference by default', async () => {
     mockInputs({provider: ''})
 
